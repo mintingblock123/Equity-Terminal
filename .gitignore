@@ -1,5 +1,4 @@
 connection.py
-stock_data.csv
 .streamlit/secrets.toml
 .env
 __pycache__/
