@@ -1,0 +1,16 @@
+symbol,company_name,industry_type
+AXISBANK,Axis Bank Ltd.,Banking
+HDFCBANK,HDFC Bank Ltd.,Banking
+ICICIBANK,ICICI Bank Ltd.,Banking
+KOTAKBANK,Kotak Mahindra Bank Ltd.,Banking
+SBIN,State Bank of India,Banking
+INFY,Infosys Ltd.,IT Services
+TCS,Tata Consultancy Services Ltd.,IT Services
+BHARTIARTL,Bharti Airtel Ltd.,Telecom
+IDEA,Vodafone Idea Ltd.,Telecom
+ITC,ITC Ltd.,Diversified Conglomerate
+LT,Larsen & Toubro Ltd.,Construction
+RELIANCE,Reliance Industries Ltd.,Diversified Conglomerate
+RVNL,Rail Vikas Nigam Ltd.,Construction
+BSE,BSE Ltd.,Financial Services
+NSEI,NSE Ltd.,Financial Services

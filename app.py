@@ -4,7 +4,6 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
-from connection import load_sql_data
 
 
 # =====================================================
@@ -36,10 +35,32 @@ page = st.sidebar.radio(
 # 2. LOAD AND CLEAN DATA
 # =====================================================
 
+# =====================================================
+# 2. LOAD AND CLEAN DATA
+# =====================================================
+
 @st.cache_data(ttl=300)
 def get_data():
 
-    data = load_sql_data("SELECT * FROM stock_data")
+    data = pd.read_csv("stock_data.csv")
+    data = pd.read_csv("stock_data.csv")
+
+    data = data.rename(columns={
+    "trade_date": "Date",
+    "ticker": "Symbol",
+    "open": "Open",
+    "high": "High",
+    "low": "Low",
+    "close": "Close",
+    "volume": "Volume"
+    })
+
+    # Clean column names
+    data.columns = (
+        data.columns.astype(str)
+        .str.replace("\ufeff", "", regex=False)
+        .str.strip()
+    )
 
     if data.empty:
         return data
@@ -56,14 +77,13 @@ def get_data():
 
     if missing_columns:
         raise ValueError(
-            f"Missing database columns: {missing_columns}"
+            f"Missing CSV columns: {missing_columns}. "
+            f"Available columns: {data.columns.tolist()}"
         )
 
     # Clean symbols
-    data["Symbol"] = data["Symbol"].astype("string").str.strip()
-
     data["Symbol"] = (
-        data["Symbol"]
+        data["Symbol"].astype("string").str.strip()
         .str.replace(".NS", "", regex=False)
         .str.replace(".N", "", regex=False)
         .str.replace(".", "", regex=False)
@@ -107,24 +127,42 @@ def get_data():
     return data
 
 
+@st.cache_data(ttl=300)
+def get_company_master():
+
+    master = pd.read_csv("company_list.csv")
+
+    master.columns = master.columns.astype(str).str.strip()
+
+    master["symbol"] = (
+        master["symbol"].astype(str)
+        .str.strip()
+        .str.replace(".NS", "", regex=False)
+        .str.replace(".N", "", regex=False)
+        .str.replace(".", "", regex=False)
+        .str.replace("^", "", regex=False)
+    )
+
+    return master
+
+
 try:
     sql_df = get_data()
+    company_master = get_company_master()
 
 except Exception as e:
-    st.error(f"Unable to load stock data: {e}")
+    st.error(f"Unable to load CSV data: {e}")
     st.stop()
 
 
 if sql_df.empty:
-    st.error("No valid stock data found in the database.")
+    st.error("No valid stock data found in CSV.")
     st.stop()
 
 
 companies = sorted(
     sql_df["Symbol"].dropna().unique().tolist()
 )
-
-
 # =====================================================
 # 3. MARKET OVERVIEW
 # =====================================================
@@ -232,10 +270,7 @@ if page == "Market Overview":
 
     # ---------------- INDUSTRY DATA ----------------
 
-    industry_master = load_sql_data("""
-        SELECT symbol, company_name, industry_type
-        FROM company_list
-    """)
+    industry_master = company_master.copy()
 
     industry_master["symbol"] = (
         industry_master["symbol"].astype(str).str.strip()
@@ -957,10 +992,7 @@ elif page == "Industry Analysis":
 
     # ---------------- LOAD COMPANY MASTER ----------------
 
-    industry_master = load_sql_data("""
-        SELECT symbol, company_name, industry_type
-        FROM company_list
-    """)
+    industry_master = company_master.copy()
 
     # Normalize symbols in master table
     industry_master["symbol"] = (
@@ -1353,10 +1385,7 @@ elif page == "Risk Analysis":
 
     # ---------------- INDUSTRY MAPPING ----------------
 
-    industry_master = load_sql_data("""
-        SELECT symbol, company_name, industry_type
-        FROM company_list
-    """)
+    industry_master = company_master.copy()
 
     industry_master["symbol"] = (
         industry_master["symbol"]
