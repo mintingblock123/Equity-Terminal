@@ -1,7 +1,6 @@
-.connection.py
+connection.py
+stock_data.csv
 .streamlit/secrets.toml
 .env
 __pycache__/
 *.pyc
-venv/
-.venv/
